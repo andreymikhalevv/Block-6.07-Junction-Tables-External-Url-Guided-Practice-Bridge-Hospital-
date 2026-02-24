@@ -37,4 +37,13 @@ export async function getPatientById(id) {
 
 export async function getPatientsByDoctorId(id) {
   // TODO
+  const sql = `
+    SELECT DISTINCT patients.*
+    FROM patients
+    JOIN appointments ON appointments.patient_id = patients.id
+    WHERE appointments.doctor_id = $1
+    ORDER BY patients.id;
+  `;
+  const { rows: patients } = await db.query(sql, [id]);
+  return patients;
 }

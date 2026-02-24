@@ -16,6 +16,18 @@ export async function createAppointment(patientId, doctorId, date, reason) {
 
 export async function getAppointments() {
   // TODO
+  const sql = `
+    SELECT
+      appointments.*,
+      patients.name AS patient_name,
+      doctors.name AS doctor_name
+    FROM appointments
+    JOIN patients ON patients.id = appointments.patient_id
+    JOIN doctors ON doctors.id = appointments.doctor_id
+    ORDER BY appointments.id;
+  `;
+  const { rows: appointments } = await db.query(sql);
+  return appointments;
 }
 
 export async function getAppointmentsByPatientId(id) {
@@ -30,4 +42,12 @@ export async function getAppointmentsByPatientId(id) {
 
 export async function getAppointmentsByDoctorId(id) {
   // TODO
+  const sql = `
+    SELECT *
+    FROM appointments
+    WHERE doctor_id = $1
+    ORDER BY id;
+  `;
+  const { rows: appointments } = await db.query(sql, [id]);
+  return appointments;
 }

@@ -60,9 +60,35 @@ Another approach is to instead serve that data at separate endpoints.
    `npm run db:reset`
 7. Describe the expected request and response of each endpoint defined in
    `api/patients.js`.
-8. What does the `DISTINCT` keyword do in the SQL query of `getDoctorsByPatientId()`?
-9. Describe the expected request and response of each endpoint defined in
-   `api/doctors.js`.
+   //
+   get request
+   //
+   router.param("id")
+   What it does
+   • Looks up the patient by ID using `getatientById(id)
+• If the patient does not exist → sends 404 “Patient not found.”
+• If the patient exists → attaches it to req.patient and calls next()
+    //
+    3. GET `/patients/:id`Request  URL parameter: id
+//
+//4. GET`/patients/:id/appointments`
+   Request
+   • URL parameter: id
+   • No body
+   //
+   //
+8. GET `/patients/:id/doctors`
+   Request
+   • URL parameter: id
+   • No body
+   //
+
+9. What does the `DISTINCT` keyword do in the SQL query of `getDoctorsByPatientId()`?
+   //
+   `DISTNCT ensures each doctor appears only once, even if the patient has many appointments with them.
+   //
+10. Describe the expected request and response of each endpoint defined in
+    `api/doctors.js`.
 
 Use the provided code as reference to complete the following queries:
 
@@ -79,9 +105,24 @@ Use the provided code as reference to complete the following queries:
 Let's take a look at the route handler for `POST /appointments`.
 
 13. What happens if the request does not have a body?
+    ///
+    Your route handler sends 400 Bad Request
+    • The centralized error handler is NOT involved yet
+    ///
+
 14. What happens if the request body does not contain all of the required fields?
+    ///
+    So the result is:
+    • 400 Bad Request
+    • Still no PostgreSQL error
+    • Still no centralized error handler
+    ///
+
 15. What might go wrong even if the request body _does_ contain all of the required
     fields?
+    ///
+    Even if the body is complete, the values might still be invalid:
+    ///
 
 We could continue to add more conditionals for better input validation... but
 PostgreSQL is already doing some of that for us! If we try to run an invalid query,
@@ -89,7 +130,14 @@ an error will be thrown with a [five-character error code](https://www.postgresq
 
 16. Another error-handling middleware is defined in `app.js`. What does the `23503`
     error code indicate?
+    ///
+    23503 = FOREIGN KEY VIOLATION
+    This happens when:
+    • You try to insert an appointment with a patient_id that doesn’t exist
+    • Or a doctor_id that doesn’t exist
+    ///
 17. In the event of a 23503 error, what response is sent to the client?
+
 18. What happens if the error code is not 23503 or if the error does not have a code?
 19. Run `npm run test`, which will guide you through handling some more error codes.
     After each test case fails, you will see details about the corresponding PostgreSQL
